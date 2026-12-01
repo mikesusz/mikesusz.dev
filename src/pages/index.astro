@@ -6,8 +6,8 @@ import Footer from '../components/Footer.astro';
 import BlueMondayStrip from '../components/BlueMondayStrip.astro';
 import { CONTACT_EMAIL, SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 
-import Mission from '../components/Mission.astro';
-import Skills from '../components/Skills.astro';
+// import Mission from '../components/Mission.astro';
+// import Skills from '../components/Skills.astro';
 import Training from '../components/RecentTraining.astro';
 ---
 
@@ -36,15 +36,6 @@ import Training from '../components/RecentTraining.astro';
 					}
 				}
 
-				.mission {
-					padding: var(--base-pad);
-					background: var(--background-accent);
-				}
-
-				.mission :not(h2) {
-					font-size: 1.1em;
-				}
-
 				.work {
 					background: var(--background-accent);
 					font-size: 1.2em;
@@ -69,13 +60,6 @@ import Training from '../components/RecentTraining.astro';
 						gap: var(--base-gap);
 					}
 
-					.intro-layout {
-						grid-template-columns: 3fr 2fr;
-						.intro {
-							font-size: 1.1em;
-						}
-					}
-
 					.work-layout {
 						grid-template-columns: 3fr 2fr;
 					}
@@ -98,50 +82,19 @@ import Training from '../components/RecentTraining.astro';
 				<div class="intro-layout">
 					<section class="intro">
 						<h1>Hello!</h1>
-						I'm Mike Susz, a senior Front‑End Developer focused on usable, accessible UIs, UX strategy,
-						and being a force multiplier for teams — I write pragmatic code and help people do their best
-						work.
-					</section>
-
-					<section class="mission">
-						<h2>Mission</h2>
-						<div><Mission /></div>
-					</section>
-				</div>
-
-				<hr class="separator" />
-
-				<div class="work-layout">
-					<section class="work">
-						<h2>I'm Available!</h2>
-
 						<p>
-							My tenure at IBM Consulting has come to a close, and I'm looking for my next
-							opportunity.
+							I'm Mike Susz, a front-end developer who makes teams better. I build design systems,
+							accessible interfaces, and the tooling that helps designers and engineers work well
+							together. Lately I've been writing MCP servers that give AI assistants real tools, and
+							using coding assistants to move faster without lowering the bar.
 						</p>
 
 						<p>
-							A lot of my recent work has been creating UX Architecture of shared components in
-							React and Svelte, aggregating content from backend systems like Postgres, GraphQL and
-							FHIR, and leading the implementation of design systems in enterprise-scale
-							applications.
+							I'm currently looking for my next role. Curious what working with me looks like? I've
+							sketched a <a href="/work">30/60/90+ day outline</a>. feel free to <a
+								href=`mailto:${CONTACT_EMAIL}`>reach out</a
+							>!
 						</p>
-						<p>
-							Curious what it would be like to bring me onboard? I've written up a <a href="/work"
-								>30/60/90+ day outline</a
-							>.
-						</p>
-						<p>
-							feel free to <a href=`mailto:${CONTACT_EMAIL}`>reach out</a>!
-						</p>
-					</section>
-
-					<section class="training flush-right">
-						<h2>Recent training</h2>
-						<Training />
-						<footer class="right">
-							<a href="/education">All education posts</a>
-						</footer>
 					</section>
 				</div>
 
@@ -156,9 +109,12 @@ import Training from '../components/RecentTraining.astro';
 						</footer>
 					</section>
 
-					<section class="skills future">
-						<h2>All-time skills</h2>
-						<Skills />
+					<section class="training flush-right">
+						<h2>Recent training</h2>
+						<Training />
+						<footer class="right">
+							<a href="/education">All education posts</a>
+						</footer>
 					</section>
 				</div>
 			</main>

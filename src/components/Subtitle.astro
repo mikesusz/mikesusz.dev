@@ -1,0 +1,152 @@
+---
+import { SUBTITLES, DEFAULT_SUBTITLE } from '../consts';
+
+// aria-live stays off on purpose: a screen reader shouldn't announce the text every few seconds.
+// without JS this is just a static <p>; the script upgrades it into a tap-to-pause button.
+---
+
+<style>
+	.subtitle {
+		margin: 0 0 var(--base-gap);
+		min-height: 1.5em;
+		font-size: clamp(1.1rem, 3vw, 1.75rem);
+		font-style: italic;
+	}
+
+	/* the elements below are created by the script, so they need :global to escape astro's scoping */
+	.subtitle :global(.subtitle-text) {
+		transition: opacity 400ms ease;
+	}
+
+	.subtitle :global(.subtitle-text.fading) {
+		opacity: 0;
+	}
+
+	/* WCAG 2.2.2: the subtitle itself is the pause control, so it's a real <button> styled as text */
+	.subtitle :global(.subtitle-toggle) {
+		display: block;
+		min-height: 1.5rem;
+		margin: 0; /* global.css gives buttons a margin and an :active background; neither wanted here */
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.subtitle :global(.subtitle-toggle:focus-visible) {
+		outline: 2px solid currentColor;
+		outline-offset: 4px;
+	}
+
+	/* nothing else changes visually while running; paused needs to be visible to sighted users */
+	.subtitle :global(.subtitle-toggle[data-paused]::after) {
+		content: ' · paused';
+		content: ' · paused' / '';
+		font-size: 0.7em;
+		font-style: normal;
+	}
+
+	.subtitle :global(.sr-only) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.subtitle :global(.subtitle-text) {
+			transition: none;
+		}
+	}
+</style>
+
+<p class="subtitle" data-subtitles={JSON.stringify(SUBTITLES)} aria-live="off">
+	<span class="subtitle-text">{DEFAULT_SUBTITLE}</span>
+</p>
+
+<script>
+	import type { SubtitleEntry } from '../consts';
+
+	const INTERVAL = 4500;
+	const FADE = 400;
+	const STORAGE_KEY = 'subtitle-paused';
+
+	// weighted random pick
+	function pick(items: SubtitleEntry[]) {
+		let roll = Math.random() * items.reduce((sum, i) => sum + Math.max(i.weight, 0), 0);
+		for (const item of items) {
+			roll -= Math.max(item.weight, 0);
+			if (roll < 0) return item.text;
+		}
+		return items[items.length - 1].text;
+	}
+
+	const root = document.querySelector<HTMLElement>('.subtitle[data-subtitles]');
+	const text = root?.querySelector<HTMLElement>('.subtitle-text');
+	const items: SubtitleEntry[] = root ? JSON.parse(root.dataset.subtitles ?? '[]') : [];
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	if (root && text && items.length > 1 && !reduceMotion.matches) {
+		let paused = false;
+
+		// remember the choice for the rest of the session so it survives navigation
+		try {
+			paused = sessionStorage.getItem(STORAGE_KEY) === '1';
+		} catch {
+			// storage blocked; fine, we just don't remember
+		}
+
+		// upgrade the text into a button. the hint is part of its accessible name, and starts with
+		// the visible text so it satisfies label-in-name.
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'subtitle-toggle';
+		const hint = document.createElement('span');
+		hint.className = 'sr-only';
+		button.append(text, hint);
+		root.append(button);
+
+		const render = () => {
+			button.toggleAttribute('data-paused', paused);
+			hint.textContent = paused
+				? '. Rotation paused. Press to resume.'
+				: '. Press to pause rotation.';
+		};
+		render();
+
+		button.addEventListener('click', () => {
+			paused = !paused;
+			render();
+			try {
+				sessionStorage.setItem(STORAGE_KEY, paused ? '1' : '0');
+			} catch {
+				// see above
+			}
+		});
+
+		const rotate = () => {
+			if (paused || document.hidden) return;
+			// the current entry is left out of the draw so every tick visibly changes. that nudges
+			// shares slightly toward the middle (a weight-1 entry gets ~3.1% of time instead of 2.7%),
+			// but weights still order things as expected.
+			const current = text.textContent?.trim();
+			const pool = items.filter((i) => i.text !== current);
+			if (pool.length === 0) return;
+			const next = pick(pool);
+			text.classList.add('fading');
+			setTimeout(() => {
+				text.textContent = next;
+				text.classList.remove('fading');
+			}, FADE);
+		};
+
+		window.setInterval(rotate, INTERVAL);
+	}
+</script>

@@ -2,7 +2,23 @@
 // You can import this data from anywhere in your site by using the `import` keyword.
 
 export const SITE_TITLE = 'mike susz';
-export const SITE_DESCRIPTION = 'Information about Mike Susz, Front End Developer.';
+export const SITE_DESCRIPTION =
+	'Information about Mike Susz, Senior Design Engineer/Front-End Developer.';
+// rotating subtitles under the site header. higher weight = shows up more often.
+export type SubtitleEntry = { text: string; weight: number };
+export const SUBTITLES: SubtitleEntry[] = [
+	{ text: 'design engineer', weight: 6 },
+	{ text: 'UX engineer', weight: 6 },
+	{ text: 'AI-assisted developer', weight: 6 },
+	{ text: 'front-end developer', weight: 6 },
+	{ text: 'cross-functional team leader', weight: 6 },
+	{ text: 'morale booster', weight: 3 },
+	{ text: 'scrum master', weight: 3 },
+	{ text: 'carbon-based life form', weight: 1 }
+];
+// what's rendered statically (first paint, no-JS, reduced motion). independent of array order.
+export const DEFAULT_SUBTITLE = 'design engineer';
+
 export const CONTACT_EMAIL = import.meta.env.CONTACT_EMAIL || '639462@mikesusz.dev';
 
 export const RSS_MAX = 10;
